@@ -3,73 +3,84 @@
 # Exit immediately if a command exits with a non-zero status.
 set -e
 
-# Update system
-echo "Checking for updates..."
-sudo pacman -Syu --noconfirm
+# 1. Update system & install core build tools
+echo "Updating system and installing base build requirements..."
+sudo pacman -Syu --needed --noconfirm base-devel git
 
-# Installing drivers
+# 2. Installing AMD graphics & video acceleration drivers
 echo "Installing AMD graphics drivers..."
-sudo pacman -S --noconfirm \
+sudo pacman -S --needed --noconfirm \
+    mesa \
     vulkan-radeon \
     lib32-vulkan-radeon \
     libva-mesa-driver \
     libva-utils \
     lib32-mesa
 
-# Install packages
-echo "Installing packages (pacman)..."
-sudo pacman -S --noconfirm \
+# 3. Ensure an AUR helper (paru) is installed
+if ! command -v paru &> /dev/null; then
+    echo "Installing paru AUR helper from source..."
+    sudo pacman -S --needed --noconfirm rust cargo
+    TEMP_DIR=$(mktemp -d)
+    git clone https://aur.archlinux.org/paru.git "$TEMP_DIR/paru"
+    (cd "$TEMP_DIR/paru" && makepkg -si --noconfirm)
+    rm -rf "$TEMP_DIR"
+fi
+
+# 4. Install official repository packages
+echo "Installing official packages (pacman)..."
+sudo pacman -S --needed --noconfirm \
     alacritty \
-    flatpak \
-    pcmanfm \
-    obs-studio \
-    nnn \
     audacity \
-    btop \
-    fastfetch \
-    discord \
-    zed \
-    github-cli \
-    steam \
-    paru \
-    neovim \
-    godot \
-    blender \
-    qbittorrent \
-    gimp \
-    vlc \
-    snes9x \
-    zsh \
-    eza \
-    lazygit \
-    otf-monaspace-nerd \
-    ttf-mona-sans \
-    zoxide \
     bat \
+    blender \
+    btop \
     code \
-    pandoc-cli \
-    rocm-smi-lib \
-    uv \
-    radeontop \
-    hyprland \
-    uwsm \
-    libnewt \
-    rofi-wayland \
+    deno \
+    discord \
     dunst \
-    xdg-desktop-portal-hyprland \
-    xdg-desktop-portal-gtk \
+    eza \
+    fastfetch \
+    flatpak \
+    gimp \
+    github-cli \
+    godot \
+    hyprland \
+    hyprpaper \
     hyprpolkitagent \
+    lazygit \
+    libnewt \
+    neovim \
+    nnn \
+    obs-studio \
+    otf-monaspace-nerd \
+    pandoc-cli \
+    pcmanfm \
+    qbittorrent \
     qt5-wayland \
     qt6-wayland \
-    hyprpaper \
+    radeontop \
+    rocm-smi-lib \
+    rofi-wayland \
+    snes9x \
+    steam \
+    ttf-mona-sans \
+    uv \
+    uwsm \
+    vlc \
     waybar \
-    deno
+    xdg-desktop-portal-gtk \
+    xdg-desktop-portal-hyprland \
+    zed \
+    zoxide \
+    zsh
 
-echo "Installing packages (yay)..."
-yay -S --noconfirm \
-    protonup-qt \
-    protontricks \
+# 5. Install AUR packages
+echo "Installing AUR packages (paru)..."
+paru -S --needed --noconfirm \
     buku \
-    hyprls
+    hyprls \
+    protontricks \
+    protonup-qt
 
-echo "Script completed without errors"
+echo "Script completed without errors."
